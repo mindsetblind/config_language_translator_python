@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Результаты сборки и запуска
+build/
+dist/
+*.egg-info/
+out/
+
+# Редакторы и ОС
+.vscode/
+.idea/
+.DS_Store
+
+# Материалы задания
+*.pdf
+AGENTS.md
