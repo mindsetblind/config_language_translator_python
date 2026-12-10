@@ -1,0 +1,37 @@
+// Грамматика учебного конфигурационного языка, вариант 29.
+
+start: _item*
+
+_item: decl
+     | value
+
+decl: "def" NAME ":=" value
+
+?value: NUMBER       -> number
+      | STRING       -> string
+      | array
+      | dict
+      | expr
+
+array: "<<" (value ("," value)* ","?)? ">>"
+
+dict: "$[" (pair ("," pair)* ","?)? "]"
+
+pair: NAME ":" value
+
+expr: "#{" token* "}"
+
+?token: NUMBER       -> number
+      | STRING       -> string
+      | NAME         -> ref
+      | OP           -> op
+      | "chr"        -> f_chr
+      | "concat"     -> f_concat
+
+NUMBER: /[1-9][0-9]*/
+NAME: /[_a-z]+/
+STRING: /"[^"]*"/
+OP: "+" | "-" | "*" | "/"
+
+%import common.WS
+%ignore WS
