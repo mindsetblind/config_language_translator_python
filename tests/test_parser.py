@@ -2,8 +2,14 @@
 
 import unittest
 
-from tests.helpers import parse, run, run_one
-from confxml.errors import ConfigSyntaxError
+from translator import ConfigSyntaxError, parse
+from translator import load as run
+
+
+def run_one(text):
+    """Возвращает единственное значение верхнего уровня."""
+    (value,) = run(text)
+    return value
 
 
 class NumberTests(unittest.TestCase):

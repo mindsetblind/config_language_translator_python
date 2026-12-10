@@ -2,7 +2,7 @@
 
 ## 1. Общее описание
 
-Инструмент командной строки `confxml` переводит текст на учебном
+Инструмент командной строки `src/translator.py` переводит текст на учебном
 конфигурационном языке в XML. Входной файл задаётся ключом `-i/--input`,
 результат выводится в стандартный вывод. Синтаксические ошибки и ошибки
 вычисления выводятся в стандартный поток ошибок с номером строки (и
@@ -11,7 +11,7 @@
 Реализация написана на Python 3. Синтаксический разбор выполняется
 специализированным инструментом — библиотекой
 [Lark](https://github.com/lark-parser/lark) (LALR(1)-парсер по грамматике
-из файла [`src/confxml/grammar.lark`](src/confxml/grammar.lark)).
+из файла [`src/grammar.lark`](src/grammar.lark)).
 
 Конвейер трансляции:
 
@@ -96,29 +96,28 @@
 ## 4. Структура проекта
 
 ```
-src/confxml/
-  grammar.lark   грамматика языка для Lark
-  parser.py      разбор текста, построение AST, сообщения об ошибках
-  nodes.py       классы узлов AST
-  evaluator.py   константы и постфиксные выражения
-  xml_writer.py  построение XML
-  translator.py  функция translate(text) -> XML
-  cli.py         интерфейс командной строки
-  __main__.py    запуск через python -m confxml
-tests/           модульные тесты (unittest)
-examples/        примеры конфигураций
-run.sh           установка, запуск и тесты
+src/
+  grammar.lark    грамматика языка для Lark
+  translator.py   весь транслятор: разбор, константы и выражения,
+                  построение XML, командная строка
+tests/
+  test_parser.py     синтаксис: литералы, массивы, словари, ошибки
+  test_evaluator.py  константы, выражения, chr(), concat()
+  test_xml.py        XML-вывод, командная строка, примеры
+examples/          примеры конфигураций
+run.sh             установка, запуск и тесты
 ```
 
-### Основные функции
+### Основные функции (`src/translator.py`)
 
 | Функция | Назначение |
 |---|---|
-| `parser.parse(text)` | разбирает текст, возвращает список узлов AST или бросает `ConfigSyntaxError` |
-| `evaluator.evaluate_program(items)` | объявляет константы, вычисляет выражения, возвращает значения или бросает `ConfigEvalError` |
-| `xml_writer.to_xml(values)` | сериализует значения в XML-документ |
-| `translator.translate(text)` | полный конвейер: текст → XML |
-| `cli.main(argv)` | разбор ключей, чтение файла, вывод результата; возвращает код завершения |
+| `parse(text)` | разбирает текст с помощью Lark, возвращает список узлов AST или бросает `ConfigSyntaxError` |
+| `evaluate_program(items)` | объявляет константы, вычисляет выражения, возвращает значения или бросает `ConfigEvalError` |
+| `load(text)` | `parse` + `evaluate_program`: текст → значения Python |
+| `to_xml(values)` | сериализует значения в XML-документ |
+| `translate(text)` | полный конвейер: текст → XML |
+| `main(argv)` | разбор ключей, чтение файла, вывод результата; возвращает код завершения |
 
 ### Ключи командной строки
 
@@ -153,11 +152,11 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 ```bash
-PYTHONPATH=src .venv/bin/python -m confxml -i examples/game_level.conf
+.venv/bin/python src/translator.py -i examples/game_level.conf
 ```
 
 ```bash
-.venv/bin/python -m unittest discover -s tests -t . -v
+PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
 ```
 
 Тесты покрывают все конструкции языка (в том числе вложенные массивы и

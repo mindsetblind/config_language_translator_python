@@ -7,10 +7,7 @@ import xml.etree.ElementTree as ET
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from tests.helpers import SRC  # noqa: F401
-from confxml.cli import EXIT_ERROR, EXIT_OK, main
-from confxml.translator import translate
-from confxml.xml_writer import to_xml
+from translator import EXIT_ERROR, EXIT_OK, main, to_xml, translate
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 

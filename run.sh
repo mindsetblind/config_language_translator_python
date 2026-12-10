@@ -14,7 +14,7 @@ cmd="$1"
 case "$cmd" in
     setup) python3 -m venv "$VENV"
            "$VENV/bin/pip" install -r "$ROOT/requirements.txt" ;;
-    run)   exec "$PY" -m confxml "$@" ;;
-    test)  exec "$PY" -m unittest discover -s "$ROOT/tests" -t "$ROOT" -v ;;
+    run)   exec "$PY" "$ROOT/src/translator.py" "$@" ;;
+    test)  exec "$PY" -m unittest discover -s "$ROOT/tests" -v ;;
     *)     echo "usage: $0 {setup|run|test} [args...]" >&2; exit 2 ;;
 esac
