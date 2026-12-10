@@ -108,7 +108,8 @@ def _describe(error, text):
         found = _terminal_text(error.token.type)
         if error.token.type != "$END":
             found = repr(str(error.token))
-        expected = ", ".join(sorted(map(_terminal_text, error.expected)))
+        names = error.accepts or error.expected
+        expected = ", ".join(sorted(map(_terminal_text, names)))
         what = f"неожиданно {found}, ожидалось: {expected}"
     else:
         what = "синтаксическая ошибка"
