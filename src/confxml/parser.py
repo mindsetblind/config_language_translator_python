@@ -25,6 +25,7 @@ _GRAMMAR_PATH = Path(__file__).with_name("grammar.lark")
 _LARK = Lark(
     _GRAMMAR_PATH.read_text(encoding="utf-8"),
     parser="lalr",
+    lexer="basic",
     propagate_positions=True,
 )
 
