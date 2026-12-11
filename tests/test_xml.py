@@ -3,7 +3,7 @@
 import io
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
+from xml.etree.ElementTree import fromstring
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
@@ -19,11 +19,11 @@ class XmlWriterTests(unittest.TestCase):
         """Документ начинается с заголовка и имеет корень config."""
         text = to_xml([])
         self.assertTrue(text.startswith('<?xml version="1.0"'))
-        self.assertEqual(ET.fromstring(text).tag, "config")
+        self.assertEqual(fromstring(text).tag, "config")
 
     def test_scalars(self):
         """Числа и строки."""
-        root = ET.fromstring(to_xml([5, "hi", 2.5]))
+        root = fromstring(to_xml([5, "hi", 2.5]))
         self.assertEqual([(e.tag, e.text) for e in root],
                          [("number", "5"), ("string", "hi"),
                           ("number", "2.5")])
@@ -32,11 +32,11 @@ class XmlWriterTests(unittest.TestCase):
         """Спецсимволы XML экранируются."""
         text = to_xml(["<a & b>"])
         self.assertIn("&lt;a &amp; b&gt;", text)
-        self.assertEqual(ET.fromstring(text)[0].text, "<a & b>")
+        self.assertEqual(fromstring(text)[0].text, "<a & b>")
 
     def test_nested_structure(self):
         """Словарь с массивом внутри."""
-        root = ET.fromstring(to_xml([{"list": [1, {"x": "y"}]}]))
+        root = fromstring(to_xml([{"list": [1, {"x": "y"}]}]))
         entry = root.find("dict/entry")
         self.assertEqual(entry.get("key"), "list")
         array = entry.find("array")
@@ -45,7 +45,7 @@ class XmlWriterTests(unittest.TestCase):
 
     def test_translate_pipeline(self):
         """Полная трансляция текста."""
-        root = ET.fromstring(translate("def a := 2 $[ b : #{a a *} ]"))
+        root = fromstring(translate("def a := 2 $[ b : #{a a *} ]"))
         self.assertEqual(root.find("dict/entry/number").text, "4")
 
 
@@ -73,7 +73,7 @@ class CliTests(unittest.TestCase):
         code, out, err = self._run(self._write('$[ a : "b" ]'))
         self.assertEqual(code, EXIT_OK)
         self.assertEqual(err, "")
-        self.assertEqual(ET.fromstring(out).find("dict/entry").get("key"),
+        self.assertEqual(fromstring(out).find("dict/entry").get("key"),
                          "a")
 
     def test_syntax_error(self):
@@ -112,7 +112,7 @@ class ExampleTests(unittest.TestCase):
         for path in files:
             with self.subTest(example=path.name):
                 text = path.read_text(encoding="utf-8")
-                self.assertEqual(ET.fromstring(translate(text)).tag,
+                self.assertEqual(fromstring(translate(text)).tag,
                                  "config")
 
 

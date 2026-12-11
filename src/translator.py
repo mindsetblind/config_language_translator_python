@@ -9,9 +9,9 @@
 import argparse
 import operator
 import sys
-import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
+from xml.etree.ElementTree import Element, SubElement, indent, tostring
 
 from lark import Lark, Transformer, v_args
 from lark.exceptions import (
@@ -98,7 +98,7 @@ _LARK = Lark(
 )
 
 
-class _AstBuilder(Transformer):
+class AstBuilder(Transformer):
     """Преобразует дерево разбора Lark в узлы AST."""
 
     def start(self, children):
@@ -194,7 +194,7 @@ def parse(text):
         tree = _LARK.parse(text)
     except UnexpectedInput as error:
         raise ConfigSyntaxError(_describe(error, text)) from None
-    return _AstBuilder().transform(tree)
+    return AstBuilder().transform(tree)
 
 
 BINARY_ARITY = 2
@@ -374,18 +374,18 @@ def _format_number(value):
 def build_element(value):
     """Строит XML-элемент для значения любого типа."""
     if isinstance(value, str):
-        element = ET.Element("string")
+        element = Element("string")
         element.text = value
     elif isinstance(value, (int, float)):
-        element = ET.Element("number")
+        element = Element("number")
         element.text = _format_number(value)
     elif isinstance(value, list):
-        element = ET.Element("array")
+        element = Element("array")
         element.extend(build_element(item) for item in value)
     elif isinstance(value, dict):
-        element = ET.Element("dict")
+        element = Element("dict")
         for key, item in value.items():
-            entry = ET.SubElement(element, "entry", key=key)
+            entry = SubElement(element, "entry", key=key)
             entry.append(build_element(item))
     else:
         raise TypeError(f"неподдерживаемый тип значения: {value!r}")
@@ -394,10 +394,10 @@ def build_element(value):
 
 def to_xml(values):
     """Сериализует значения верхнего уровня в XML-текст с корнем config."""
-    root = ET.Element("config")
+    root = Element("config")
     root.extend(build_element(value) for value in values)
-    ET.indent(root, space=INDENT)
-    return XML_HEADER + ET.tostring(root, encoding="unicode") + "\n"
+    indent(root, space=INDENT)
+    return XML_HEADER + tostring(root, encoding="unicode") + "\n"
 
 
 def load(text):
